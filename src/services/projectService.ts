@@ -14,6 +14,8 @@ import {
 } from 'firebase/firestore';
 import {
   db,
+  FIREBASE_DATABASE_ID,
+  FIREBASE_PROJECT_ID,
   handleFirestoreError,
   isFirestoreOfflineOrUnavailable,
   OperationType,
@@ -320,6 +322,29 @@ export async function fetchHiddenSeedIds(): Promise<string[]> {
   }
 }
 
+const FIRESTORE_WRITE_TIMEOUT_MS = 10000;
+
+async function withFirestoreTimeout<T>(operation: Promise<T>): Promise<T> {
+  let timeoutId: number | undefined;
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timeoutId = window.setTimeout(() => {
+      reject(
+        new Error(
+          `Geen reactie van Firestore (project "${FIREBASE_PROJECT_ID}", database "${FIREBASE_DATABASE_ID}"). Controleer in de Firebase Console of deze database bestaat en de juiste database-ID gekoppeld is.`
+        )
+      );
+    }, FIRESTORE_WRITE_TIMEOUT_MS);
+  });
+
+  try {
+    return await Promise.race([operation, timeoutPromise]);
+  } finally {
+    if (timeoutId !== undefined) {
+      window.clearTimeout(timeoutId);
+    }
+  }
+}
+
 export async function hideSeedProject(
   seedId: string,
   currentHiddenIds: string[],
@@ -331,13 +356,21 @@ export async function hideSeedProject(
     20
   );
   try {
-    await setDoc(doc(db, 'catalogSettings', 'defaults'), {
-      hiddenSeedIds: nextIds,
-      updatedByUid: adminUid,
-      updatedAt: serverTimestamp(),
-    });
+    await withFirestoreTimeout(
+      setDoc(doc(db, 'catalogSettings', 'defaults'), {
+        hiddenSeedIds: nextIds,
+        updatedByUid: adminUid,
+        updatedAt: serverTimestamp(),
+      })
+    );
     return nextIds;
   } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message.startsWith('Geen reactie van Firestore')
+    ) {
+      throw error;
+    }
     handleFirestoreError(error, OperationType.WRITE, path);
   }
 }
@@ -362,8 +395,14 @@ export async function createAdminProject(
   };
 
   try {
-    await setDoc(doc(db, 'projects', projectId), payload);
+    await withFirestoreTimeout(setDoc(doc(db, 'projects', projectId), payload));
   } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message.startsWith('Geen reactie van Firestore')
+    ) {
+      throw error;
+    }
     handleFirestoreError(error, OperationType.CREATE, path);
   }
 
@@ -387,11 +426,19 @@ export async function updateAdminProject(
 
   if (isSavedInDb) {
     try {
-      await updateDoc(doc(db, 'projects', projectId), {
-        ...fields,
-        updatedAt: serverTimestamp(),
-      });
+      await withFirestoreTimeout(
+        updateDoc(doc(db, 'projects', projectId), {
+          ...fields,
+          updatedAt: serverTimestamp(),
+        })
+      );
     } catch (error) {
+      if (
+        error instanceof Error &&
+        error.message.startsWith('Geen reactie van Firestore')
+      ) {
+        throw error;
+      }
       handleFirestoreError(error, OperationType.UPDATE, path);
     }
   } else {
@@ -404,8 +451,16 @@ export async function updateAdminProject(
       createdAt: serverTimestamp(),
     };
     try {
-      await setDoc(doc(db, 'projects', projectId), payload);
+      await withFirestoreTimeout(
+        setDoc(doc(db, 'projects', projectId), payload)
+      );
     } catch (error) {
+      if (
+        error instanceof Error &&
+        error.message.startsWith('Geen reactie van Firestore')
+      ) {
+        throw error;
+      }
       handleFirestoreError(error, OperationType.CREATE, path);
     }
   }
@@ -420,8 +475,14 @@ export async function updateAdminProject(
 export async function deleteAdminProject(projectId: string): Promise<void> {
   const path = `projects/${projectId}`;
   try {
-    await deleteDoc(doc(db, 'projects', projectId));
+    await withFirestoreTimeout(deleteDoc(doc(db, 'projects', projectId)));
   } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message.startsWith('Geen reactie van Firestore')
+    ) {
+      throw error;
+    }
     handleFirestoreError(error, OperationType.DELETE, path);
   }
 }

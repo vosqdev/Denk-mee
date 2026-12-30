@@ -10,17 +10,19 @@ import { doc, getDocFromServer, initializeFirestore } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 
 export const ADMIN_EMAIL = 'vosqdevelopment@gmail.com';
+export const FIREBASE_PROJECT_ID = firebaseConfig.projectId;
+export const FIREBASE_DATABASE_ID =
+  firebaseConfig.firestoreDatabaseId?.trim() || '(default)';
 
 const app = initializeApp(firebaseConfig);
-const databaseId = firebaseConfig.firestoreDatabaseId?.trim();
 export const db =
-  databaseId && databaseId !== '(default)'
+  FIREBASE_DATABASE_ID !== '(default)'
     ? initializeFirestore(
         app,
-        { experimentalAutoDetectLongPolling: true },
-        databaseId
+        { experimentalForceLongPolling: true },
+        FIREBASE_DATABASE_ID
       )
-    : initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+    : initializeFirestore(app, { experimentalForceLongPolling: true });
 export const auth = getAuth(app);
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
