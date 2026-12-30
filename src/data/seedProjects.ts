@@ -23,6 +23,29 @@ export const ZEEWOLDE_SKETCH_IMAGE = {
   alt: 'Inspiratiebeeld en projectschets Ossenkampweg in Zeewolde',
 };
 
+export const DE_REDE_SKETCH_IMAGE = {
+  src: '/assets/aistudio/Scherm_afbeelding_2026-12-30_om_22.11.35_5f9c8e22.png',
+  alt: 'Inspiratiebeeld en projectschets The Entree — De Rede 76-78 in Dronten',
+};
+
+function buildProjectHaystack(project: {
+  id?: string;
+  title?: string;
+  neighborhood?: string;
+  municipality?: string;
+  location?: { address?: string };
+}): string {
+  return [
+    project.id ?? '',
+    project.title ?? '',
+    project.neighborhood ?? '',
+    project.municipality ?? '',
+    project.location?.address ?? '',
+  ]
+    .join(' ')
+    .toLowerCase();
+}
+
 export function resolveProjectSketchImage(project: {
   id?: string;
   title?: string;
@@ -36,15 +59,18 @@ export function resolveProjectSketchImage(project: {
     return { imageUrl: project.imageUrl, imageAlt: project.imageAlt };
   }
 
-  const haystack = [
-    project.id ?? '',
-    project.title ?? '',
-    project.neighborhood ?? '',
-    project.municipality ?? '',
-    project.location?.address ?? '',
-  ]
-    .join(' ')
-    .toLowerCase();
+  const haystack = buildProjectHaystack(project);
+
+  if (
+    haystack.includes('de rede') ||
+    haystack.includes('the entree') ||
+    haystack.includes('rede 76')
+  ) {
+    return {
+      imageUrl: DE_REDE_SKETCH_IMAGE.src,
+      imageAlt: DE_REDE_SKETCH_IMAGE.alt,
+    };
+  }
 
   if (haystack.includes('rietweg')) {
     return {
@@ -70,15 +96,7 @@ export function isDrontenProject(project: {
   municipality?: string;
   location?: { address?: string };
 }): boolean {
-  const haystack = [
-    project.id ?? '',
-    project.title ?? '',
-    project.neighborhood ?? '',
-    project.municipality ?? '',
-    project.location?.address ?? '',
-  ]
-    .join(' ')
-    .toLowerCase();
+  const haystack = buildProjectHaystack(project);
   return haystack.includes('dronten');
 }
 
@@ -92,7 +110,13 @@ export function normalizeProjectCategory(
     location?: { address?: string };
   }
 ): Project['category'] {
-  if (isDrontenProject(project)) {
+  const haystack = buildProjectHaystack(project);
+  const isDeRede =
+    haystack.includes('de rede') ||
+    haystack.includes('the entree') ||
+    haystack.includes('rede 76');
+
+  if (!isDeRede && isDrontenProject(project) && rawCategory === 'Ontmoeting') {
     return 'Energie';
   }
   if (
@@ -102,6 +126,9 @@ export function normalizeProjectCategory(
     rawCategory === 'Wonen & Werken'
   ) {
     return rawCategory;
+  }
+  if (!isDeRede && isDrontenProject(project)) {
+    return 'Energie';
   }
   return 'Wonen & Werken';
 }
