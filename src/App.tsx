@@ -27,9 +27,11 @@ import {
   createAdminProject,
   deleteAdminProject,
   fetchHiddenSeedIds,
-  fetchPublishedProjects,
+  fetchPublishedProjectsWithMigrations,
   hideSeedProject,
   type NewProjectInput,
+  persistProjectCategoryUpdate,
+  type ProjectCategoryMigration,
   updateAdminProject,
 } from './services/projectService';
 import { Project, ProjectCategory } from './types/participation';
@@ -40,13 +42,15 @@ const CATEGORY_FILTERS: Array<'Alle' | ProjectCategory> = [
   'Alle',
   'Groen & Klimaat',
   'Mobiliteit',
-  'Ontmoeting',
   'Energie',
   'Wonen & Werken',
 ];
 
 export default function App() {
   const [firestoreProjects, setFirestoreProjects] = useState<Project[]>([]);
+  const [pendingCategoryMigrations, setPendingCategoryMigrations] = useState<
+    ProjectCategoryMigration[]
+  >([]);
   const [hiddenSeedIds, setHiddenSeedIds] = useState<string[]>([]);
   const [loadingProjects, setLoadingProjects] = useState(true);
   const [projectsError, setProjectsError] = useState('');
@@ -82,8 +86,8 @@ export default function App() {
     let active = true;
     async function loadProjects() {
       try {
-        const [remote, hiddenIds] = await Promise.all([
-          fetchPublishedProjects(),
+        const [{ projects: remote, migrations }, hiddenIds] = await Promise.all([
+          fetchPublishedProjectsWithMigrations(),
           fetchHiddenSeedIds().catch(() => [] as string[]),
         ]);
         if (active) {
@@ -99,6 +103,7 @@ export default function App() {
             };
           });
           setFirestoreProjects(hydratedRemote);
+          setPendingCategoryMigrations(migrations);
           setHiddenSeedIds(hiddenIds);
           setProjectsError('');
         }
@@ -122,6 +127,17 @@ export default function App() {
   }, []);
 
   const isAdmin = isAuthorizedAdmin(user);
+
+  useEffect(() => {
+    if (!isAdmin || pendingCategoryMigrations.length === 0) return;
+    const toRun = pendingCategoryMigrations;
+    setPendingCategoryMigrations([]);
+    void Promise.allSettled(
+      toRun.map((item) =>
+        persistProjectCategoryUpdate(item.projectId, item.targetCategory)
+      )
+    );
+  }, [isAdmin, pendingCategoryMigrations]);
 
   const savedProjectIds = useMemo(
     () => new Set(firestoreProjects.map((p) => p.id)),
@@ -356,14 +372,14 @@ export default function App() {
               <div className="lg:col-span-6 flex flex-col justify-between py-1 space-y-7">
                 <div className="space-y-4">
                   <p className="text-xs font-semibold text-[#007A6E]">
-                    DenkMee.com · VOVON development, Elburg
+                    DenkMee.com · het platform
                   </p>
                   <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-[#0B1324] leading-[1.1] [text-wrap:balance]">
                     Samen bouwen aan plannen voor de buurt
                   </h1>
                   <p className="text-base sm:text-[17px] leading-relaxed text-[#475569] max-w-xl">
                     Denkmee brengt lokale plannen voor groen, fietsroutes,
-                    ontmoetingsplekken en energie overzichtelijk samen. Bewoners
+                    wonen &amp; werken en energie overzichtelijk samen. Bewoners
                     kunnen vanuit lokale initiatieven laagdrempelig, meedenken en
                     bijdragen met hun inbreng.
                   </p>

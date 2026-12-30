@@ -1,7 +1,6 @@
 export type ProjectCategory =
   | 'Groen & Klimaat'
   | 'Mobiliteit'
-  | 'Ontmoeting'
   | 'Energie'
   | 'Wonen & Werken';
 

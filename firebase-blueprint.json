@@ -32,7 +32,7 @@
         },
         "category": {
           "type": "string",
-          "enum": ["Groen & Klimaat", "Mobiliteit", "Ontmoeting", "Energie", "Wonen & Werken"],
+          "enum": ["Groen & Klimaat", "Mobiliteit", "Energie", "Wonen & Werken"],
           "description": "Thema van het project"
         },
         "phase": {

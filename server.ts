@@ -29,7 +29,6 @@ const FIREBASE_JWKS = createRemoteJWKSet(
 const ALLOWED_CATEGORIES = [
   'Groen & Klimaat',
   'Mobiliteit',
-  'Ontmoeting',
   'Energie',
   'Wonen & Werken',
 ] as const;
@@ -422,7 +421,6 @@ const ANALYSIS_RESPONSE_SCHEMA = {
               'Wonen & Werken',
               'Groen & Klimaat',
               'Mobiliteit',
-              'Ontmoeting',
               'Energie',
             ],
           },

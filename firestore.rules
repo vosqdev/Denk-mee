@@ -130,7 +130,7 @@ service cloud.firestore {
         isBoundedString(data.title, 4, 140) &&
         isBoundedString(data.neighborhood, 2, 100) &&
         isBoundedString(data.municipality, 2, 100) &&
-        data.category in ['Groen & Klimaat', 'Mobiliteit', 'Ontmoeting', 'Energie', 'Wonen & Werken'] &&
+        data.category in ['Groen & Klimaat', 'Mobiliteit', 'Energie', 'Wonen & Werken'] &&
         data.phase in ['Verkenning', 'Meedenken open', 'Uitwerking', 'Terugkoppeling'] &&
         isBoundedString(data.closingDate, 3, 40) &&
         isBoundedString(data.summary, 15, 400) &&

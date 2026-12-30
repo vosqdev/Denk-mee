@@ -13,6 +13,7 @@ import {
   where,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../firebase';
+import { normalizeProjectCategory } from '../data/seedProjects';
 import {
   Project,
   ProjectCategory,
@@ -205,7 +206,15 @@ function buildSanitizedEditableFields(
   };
 }
 
-export async function fetchPublishedProjects(): Promise<Project[]> {
+export interface ProjectCategoryMigration {
+  projectId: string;
+  targetCategory: ProjectCategory;
+}
+
+export async function fetchPublishedProjectsWithMigrations(): Promise<{
+  projects: Project[];
+  migrations: ProjectCategoryMigration[];
+}> {
   const path = 'projects';
   try {
     const q = query(
@@ -214,17 +223,32 @@ export async function fetchPublishedProjects(): Promise<Project[]> {
       limit(50)
     );
     const snapshot = await getDocs(q);
+    const migrations: ProjectCategoryMigration[] = [];
     const items = snapshot.docs.map((docSnap) => {
       const data = docSnap.data() as FirestoreProjectDoc;
       const createdAtMs =
         data.createdAt instanceof Timestamp ? data.createdAt.toMillis() : 0;
+      const rawCategory = data.category as string;
+      const normalizedCategory = normalizeProjectCategory(rawCategory, {
+        id: docSnap.id,
+        title: data.title,
+        neighborhood: data.neighborhood,
+        municipality: data.municipality,
+        location: data.location,
+      });
+      if (rawCategory !== normalizedCategory) {
+        migrations.push({
+          projectId: docSnap.id,
+          targetCategory: normalizedCategory,
+        });
+      }
       const project: Project = {
         id: docSnap.id,
         code: data.code,
         title: data.title,
         neighborhood: data.neighborhood,
         municipality: data.municipality,
-        category: data.category,
+        category: normalizedCategory,
         phase: data.phase,
         closingDate: data.closingDate,
         summary: data.summary,
@@ -242,10 +266,28 @@ export async function fetchPublishedProjects(): Promise<Project[]> {
     });
 
     items.sort((a, b) => b.createdAtMs - a.createdAtMs);
-    return items.map((entry) => entry.project);
+    return {
+      projects: items.map((entry) => entry.project),
+      migrations,
+    };
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
   }
+}
+
+export async function fetchPublishedProjects(): Promise<Project[]> {
+  const { projects } = await fetchPublishedProjectsWithMigrations();
+  return projects;
+}
+
+export async function persistProjectCategoryUpdate(
+  projectId: string,
+  category: ProjectCategory
+): Promise<void> {
+  await updateDoc(doc(db, 'projects', projectId), {
+    category,
+    updatedAt: serverTimestamp(),
+  });
 }
 
 export async function fetchHiddenSeedIds(): Promise<string[]> {

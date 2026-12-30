@@ -54,7 +54,6 @@ interface AdminDemoSectionProps {
 const CATEGORIES: ProjectCategory[] = [
   'Groen & Klimaat',
   'Mobiliteit',
-  'Ontmoeting',
   'Energie',
   'Wonen & Werken',
 ];

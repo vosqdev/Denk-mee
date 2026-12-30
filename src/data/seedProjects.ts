@@ -63,6 +63,49 @@ export function resolveProjectSketchImage(project: {
   return {};
 }
 
+export function isDrontenProject(project: {
+  id?: string;
+  title?: string;
+  neighborhood?: string;
+  municipality?: string;
+  location?: { address?: string };
+}): boolean {
+  const haystack = [
+    project.id ?? '',
+    project.title ?? '',
+    project.neighborhood ?? '',
+    project.municipality ?? '',
+    project.location?.address ?? '',
+  ]
+    .join(' ')
+    .toLowerCase();
+  return haystack.includes('dronten');
+}
+
+export function normalizeProjectCategory(
+  rawCategory: string | undefined,
+  project: {
+    id?: string;
+    title?: string;
+    neighborhood?: string;
+    municipality?: string;
+    location?: { address?: string };
+  }
+): Project['category'] {
+  if (isDrontenProject(project)) {
+    return 'Energie';
+  }
+  if (
+    rawCategory === 'Groen & Klimaat' ||
+    rawCategory === 'Mobiliteit' ||
+    rawCategory === 'Energie' ||
+    rawCategory === 'Wonen & Werken'
+  ) {
+    return rawCategory;
+  }
+  return 'Wonen & Werken';
+}
+
 const STORAGE_KEY = 'denkmee_prototype_store_v1';
 
 export const DUTCH_LOCATION_PRESETS = [
@@ -192,7 +235,7 @@ export const SEED_PROJECTS: Project[] = [
     title: 'Programmering Buurthuis De Loods',
     neighborhood: 'Havenkwartier',
     municipality: 'Voorbeeldgemeente Waterland',
-    category: 'Ontmoeting',
+    category: 'Wonen & Werken',
     phase: 'Uitwerking',
     closingDate: '25 mei 2026',
     summary:
