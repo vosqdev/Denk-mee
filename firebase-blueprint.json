@@ -1,0 +1,198 @@
+{
+  "entities": {
+    "Project": {
+      "title": "Project",
+      "description": "Een publiek zichtbaar buurtparticipatieproject op DenkMee.com met stamkaart, OpenStreetMap-locatie, initiatiefnemer en tijdlijn. Alleen de websitebeheerder (vosqdevelopment@gmail.com) mag projecten aanmaken, wijzigen of verwijderen.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9\\-]+$",
+          "description": "Uniek projectkenmerk, bijv. DM-2026-05"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 140,
+          "description": "Titel van het participatieproject"
+        },
+        "neighborhood": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Straat, buurt of wijk"
+        },
+        "municipality": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Gemeentenaam"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Groen & Klimaat", "Mobiliteit", "Ontmoeting", "Energie", "Wonen & Werken"],
+          "description": "Thema van het project"
+        },
+        "phase": {
+          "type": "string",
+          "enum": ["Verkenning", "Meedenken open", "Uitwerking", "Terugkoppeling"],
+          "description": "Huidige projectfase"
+        },
+        "closingDate": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40,
+          "description": "Sluitingsdatum of reactietermijn"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 15,
+          "maxLength": 400,
+          "description": "Korte samenvatting voor de projectkaart"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 15,
+          "maxLength": 2000,
+          "description": "Uitgebreide projectbeschrijving op de stamkaart"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 300,
+          "description": "Centrale participatievraag"
+        },
+        "projectWebsiteUrl": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 300,
+          "pattern": "^https?://.+$",
+          "description": "URL naar de externe projectwebsite"
+        },
+        "projectWebsiteLabel": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Leesbare weergave van de projectwebsite"
+        },
+        "location": {
+          "type": "object",
+          "description": "Locatiegegevens voor het OpenStreetMap-kaartje (address, latitude, longitude)"
+        },
+        "initiator": {
+          "type": "object",
+          "description": "Gegevens van de initiatiefnemer voor vragen en opmerkingen (name, role, contactPerson, email, phone, note)"
+        },
+        "visualTheme": {
+          "type": "string",
+          "enum": ["canal", "cycling", "warehouse", "solar", "civic"],
+          "description": "Visueel thema voor de kaartweergave"
+        },
+        "timeline": {
+          "type": "array",
+          "description": "Begrensde lijst van 1 tot 8 tijdlijnstappen"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Zichtbaarheid voor publieke weergave"
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID van de beheerder die het project heeft toegevoegd"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-tijdstempel van aanmaken"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Optionele server-tijdstempel van laatste wijziging"
+        }
+      },
+      "required": [
+        "code",
+        "title",
+        "neighborhood",
+        "municipality",
+        "category",
+        "phase",
+        "closingDate",
+        "summary",
+        "description",
+        "question",
+        "projectWebsiteUrl",
+        "projectWebsiteLabel",
+        "location",
+        "initiator",
+        "visualTheme",
+        "timeline",
+        "visibility",
+        "createdByUid",
+        "createdAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Optioneel beheerder-register voor uitbreidbaar beheer naast de vaste hoofdbeheerder vosqdevelopment@gmail.com.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160,
+          "description": "Geverifieerd e-mailadres van de beheerder"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-tijdstempel van toevoeging"
+        }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "CatalogSettings": {
+      "title": "CatalogSettings",
+      "description": "Publiek leesbare instellingen voor verborgen of verwijderde voorbeeldprojecten; uitsluitend bewerkbaar door de beheerder vosqdevelopment@gmail.com.",
+      "type": "object",
+      "properties": {
+        "hiddenSeedIds": {
+          "type": "array",
+          "description": "Begrensde lijst (maximaal 20) van ID's van verwijderde voorbeeldprojecten"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID van de beheerder die de instelling heeft bijgewerkt"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-tijdstempel van de laatste wijziging"
+        }
+      },
+      "required": ["hiddenSeedIds", "updatedByUid", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Publiek leesbare buurtprojecten met stamkaart; schrijven (aanmaken, bijwerken, verwijderen) is uitsluitend toegestaan voor de geverifieerde beheerder vosqdevelopment@gmail.com."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Beheerder-register; alleen leesbaar door eigen gebruiker of hoofdbeheerder, en alleen schrijfbaar door hoofdbeheerder vosqdevelopment@gmail.com."
+    },
+    "/catalogSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/CatalogSettings" },
+      "description": "Instellingendocument voor verwijderde voorbeeldprojecten; publiek leesbaar op documentniveau (get) en alleen schrijfbaar door de geverifieerde beheerder."
+    }
+  }
+}

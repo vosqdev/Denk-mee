@@ -1,0 +1,249 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isPrimaryAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'vosqdevelopment@gmail.com';
+    }
+
+    function isAdmin() {
+      return isPrimaryAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidLocation(loc) {
+      return loc is map &&
+        loc.keys().hasAll(['address', 'latitude', 'longitude']) &&
+        loc.keys().hasOnly(['address', 'latitude', 'longitude']) &&
+        isBoundedString(loc.address, 2, 200) &&
+        loc.latitude is number &&
+        loc.latitude >= 50.0 &&
+        loc.latitude <= 54.0 &&
+        loc.longitude is number &&
+        loc.longitude >= 3.0 &&
+        loc.longitude <= 7.5;
+    }
+
+    function isValidInitiator(init) {
+      return init is map &&
+        init.keys().hasAll(['name', 'role', 'contactPerson', 'email', 'note']) &&
+        init.keys().hasOnly(['name', 'role', 'contactPerson', 'email', 'phone', 'note']) &&
+        isBoundedString(init.name, 2, 140) &&
+        isBoundedString(init.role, 2, 120) &&
+        isBoundedString(init.contactPerson, 2, 120) &&
+        isBoundedString(init.email, 5, 160) &&
+        isBoundedString(init.note, 5, 500) &&
+        (!('phone' in init) || isBoundedString(init.phone, 0, 60));
+    }
+
+    function isValidTimeline(timeline) {
+      return timeline is list &&
+        timeline.size() >= 1 &&
+        timeline.size() <= 8 &&
+        timeline[0] is map &&
+        timeline[0].keys().hasAll(['label', 'period', 'completed']) &&
+        timeline[0].keys().hasOnly(['label', 'period', 'completed', 'current']) &&
+        isBoundedString(timeline[0].label, 1, 120) &&
+        isBoundedString(timeline[0].period, 1, 60) &&
+        timeline[0].completed is bool &&
+        (!('current' in timeline[0]) || timeline[0].current is bool);
+    }
+
+    function isValidProject(data) {
+      return data is map &&
+        data.keys().hasAll([
+          'code',
+          'title',
+          'neighborhood',
+          'municipality',
+          'category',
+          'phase',
+          'closingDate',
+          'summary',
+          'description',
+          'question',
+          'projectWebsiteUrl',
+          'projectWebsiteLabel',
+          'location',
+          'initiator',
+          'visualTheme',
+          'timeline',
+          'visibility',
+          'createdByUid',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'code',
+          'title',
+          'neighborhood',
+          'municipality',
+          'category',
+          'phase',
+          'closingDate',
+          'summary',
+          'description',
+          'question',
+          'projectWebsiteUrl',
+          'projectWebsiteLabel',
+          'location',
+          'initiator',
+          'visualTheme',
+          'timeline',
+          'visibility',
+          'createdByUid',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isBoundedString(data.code, 3, 32) &&
+        data.code.matches('^[A-Z0-9\\-]+$') &&
+        isBoundedString(data.title, 4, 140) &&
+        isBoundedString(data.neighborhood, 2, 100) &&
+        isBoundedString(data.municipality, 2, 100) &&
+        data.category in ['Groen & Klimaat', 'Mobiliteit', 'Ontmoeting', 'Energie', 'Wonen & Werken'] &&
+        data.phase in ['Verkenning', 'Meedenken open', 'Uitwerking', 'Terugkoppeling'] &&
+        isBoundedString(data.closingDate, 3, 40) &&
+        isBoundedString(data.summary, 15, 400) &&
+        isBoundedString(data.description, 15, 2000) &&
+        isBoundedString(data.question, 5, 300) &&
+        isBoundedString(data.projectWebsiteUrl, 10, 300) &&
+        data.projectWebsiteUrl.matches('^https?://.+$') &&
+        isBoundedString(data.projectWebsiteLabel, 3, 160) &&
+        isValidLocation(data.location) &&
+        isValidInitiator(data.initiator) &&
+        data.visualTheme in ['canal', 'cycling', 'warehouse', 'solar', 'civic'] &&
+        isValidTimeline(data.timeline) &&
+        data.visibility == 'public' &&
+        isBoundedString(data.createdByUid, 1, 128) &&
+        data.createdAt is timestamp &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidAdminRecord(data) {
+      return data is map &&
+        data.keys().hasAll(['email', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'createdAt']) &&
+        isBoundedString(data.email, 5, 160) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidCatalogSettings(data) {
+      return data is map &&
+        data.keys().hasAll(['hiddenSeedIds', 'updatedByUid', 'updatedAt']) &&
+        data.keys().hasOnly(['hiddenSeedIds', 'updatedByUid', 'updatedAt']) &&
+        data.hiddenSeedIds is list &&
+        data.hiddenSeedIds.size() <= 20 &&
+        (data.hiddenSeedIds.size() == 0 || isValidId(data.hiddenSeedIds[0])) &&
+        isBoundedString(data.updatedByUid, 1, 128) &&
+        data.updatedAt is timestamp;
+    }
+
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (existing().visibility == 'public' || isAdmin());
+      allow list: if existing().visibility == 'public' || isAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(projectId) &&
+        isValidProject(incoming()) &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+
+      allow update: if isVerifiedUser() &&
+        isValidId(projectId) &&
+        isValidProject(incoming()) &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdAt == existing().createdAt &&
+        ('updatedAt' in incoming() && incoming().updatedAt == request.time) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'neighborhood',
+          'municipality',
+          'category',
+          'phase',
+          'closingDate',
+          'summary',
+          'description',
+          'question',
+          'projectWebsiteUrl',
+          'projectWebsiteLabel',
+          'location',
+          'initiator',
+          'visualTheme',
+          'timeline',
+          'updatedAt'
+        ]) &&
+        isAdmin();
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(projectId) &&
+        isAdmin();
+    }
+
+    match /admins/{adminId} {
+      allow get: if isVerifiedUser() && isValidId(adminId) && (request.auth.uid == adminId || isPrimaryAdmin());
+      allow list: if isPrimaryAdmin() && existing().email is string;
+      allow create: if isPrimaryAdmin() &&
+        isValidId(adminId) &&
+        isValidAdminRecord(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isPrimaryAdmin() && isValidId(adminId);
+    }
+
+    match /catalogSettings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'defaults';
+      allow list: if false;
+      allow create: if isVerifiedUser() &&
+        isValidId(settingId) &&
+        settingId == 'defaults' &&
+        isValidCatalogSettings(incoming()) &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        isValidId(settingId) &&
+        settingId == 'defaults' &&
+        isValidCatalogSettings(incoming()) &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'hiddenSeedIds',
+          'updatedByUid',
+          'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if false;
+    }
+  }
+}

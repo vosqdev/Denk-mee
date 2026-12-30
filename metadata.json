@@ -1,0 +1,6 @@
+{
+  "name": "Denkmee",
+  "description": "Private, responsive demonstration of the Denkmee Dutch civic participation platform concept with local-only browser storage, project management demo, and downloadable contact drafts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

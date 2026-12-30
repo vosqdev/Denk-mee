@@ -1,11 +1,4 @@
-<div align="center">
+# Denkmee
+Private, responsive demonstration of an original Dutch participation platform concept, intended brand denkmee.com. Illustrations and content made for this prototype. All projects are fictional examples. No real signup, personal-data processing, backend, or actual project submissions. In-browser storage only. Contact generates a downloadable text draft. Project management demo creates local examples and exports local contributions; no production authentication or role separation.
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-
-  <h1>Built with AI Studio</h2>
-
-  <p>The fastest path from prompt to production with Gemini.</p>
-
-  <a href="https://aistudio.google.com/apps">Start building</a>
-
-</div>
+Open `dist/index.html` through a local HTTP server or deploy static `dist/`. Production release needs identity, server-side storage, authorization, privacy policy and retention, brand/domain verification, actual project content and verified recipient routing. Domain and DNS have not been changed.
