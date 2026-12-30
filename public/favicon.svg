@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="DenkMee.com">
+  <defs>
+    <linearGradient id="dm-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#008C7E" />
+      <stop offset="100%" stop-color="#00665C" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#dm-bg)" />
+  <path
+    d="M17 20C17 17.7909 18.7909 16 21 16H43C45.2091 16 47 17.7909 47 20V36C47 38.2091 45.2091 40 43 40H27.5L18.8 47.4C18.02 48.06 17 47.51 17 46.48V20Z"
+    fill="#FFFFFF"
+  />
+  <circle cx="26" cy="28" r="2.75" fill="#007A6E" />
+  <circle cx="32" cy="28" r="2.75" fill="#007A6E" />
+  <circle cx="38" cy="28" r="2.75" fill="#2DD4BF" />
+</svg>

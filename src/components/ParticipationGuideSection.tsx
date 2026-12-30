@@ -1,67 +1,9 @@
 import { useState } from 'react';
-import { CheckCircle2, Play, ShieldCheck } from 'lucide-react';
+import { Play, ShieldCheck } from 'lucide-react';
 
 interface ParticipationGuideSectionProps {
   onJumpToProjects: () => void;
 }
-
-interface ParticipationStep {
-  number: string;
-  title: string;
-  description: string;
-  application: string;
-}
-
-const PARTICIPATION_STEPS: ParticipationStep[] = [
-  {
-    number: '01',
-    title: 'Vertellen wat er speelt',
-    description:
-      'We leggen op tijd en in gewone taal uit welke plannen en opties er in de straat, buurt of wijk worden verkend, zodat niemand voor verrassingen komt te staan.',
-    application:
-      'Via heldere projectkaarten, planningen en openbare kaders op DenkMee.com blijft iedereen in de omgeving op de hoogte.',
-  },
-  {
-    number: '02',
-    title: 'Luisteren & ophalen',
-    description:
-      'We vragen bewoners, fietsers, sporters en ondernemers wat zij belangrijk vinden voor groen, mobiliteit, ontmoetingsplekken en lokale energie.',
-    application:
-      'Met gerichte participatievragen per project, directe verwijzing naar de initiatiefnemer en de vraag wat behouden moet blijven.',
-  },
-  {
-    number: '03',
-    title: 'Samen verkennen & combineren',
-    description:
-      'Buurtbewoners, initiatiefnemers en ontwerpers kijken samen welke ideeën en combinaties het beste passen op de plek in de wijk.',
-    application:
-      'Door buurtideeën zichtbaar naast elkaar te zetten ontstaan slimme combinaties, zoals regenwateropvang samen met schaduwrijke zitplekken.',
-  },
-  {
-    number: '04',
-    title: 'Samen verbeteren',
-    description:
-      'Samen kijken we hoe een voorstel nog groener, veiliger en toegankelijker kan worden ingepast voor directe omwonenden en dagelijkse gebruikers.',
-    application:
-      'Denk aan veilige fietsoversteken, toegankelijke bankjes met armleuningen, overzichtelijke verlichting en passende vergroening.',
-  },
-  {
-    number: '05',
-    title: 'Eerlijk terugkoppelen',
-    description:
-      'Je krijgt duidelijk te horen wat er met alle ideeën en meningen is gedaan — en waarom sommige keuzes wel of juist niet passen.',
-    application:
-      'Via transparante projectwebsites en een openbaar participatieverslag ziet de buurt exact wat er met de inbreng is gebeurd.',
-  },
-  {
-    number: '06',
-    title: 'Betrokken blijven',
-    description:
-      'Ook bij verdere uitwerking, uitvoering en dagelijks gebruik blijft de buurt betrokken bij voorzieningen en afspraken in de omgeving.',
-    application:
-      'Volg elke fase in de projecttijdlijn en denk ook na aanleg mee over beheer, buurthuisprogrammering of lokale energieopwekking.',
-  },
-];
 
 const CITIZEN_PROMISES = [
   {
@@ -110,7 +52,6 @@ const VIDEO_KEY_POINTS = [
 export function ParticipationGuideSection({
   onJumpToProjects,
 }: ParticipationGuideSectionProps) {
-  const [selectedStep, setSelectedStep] = useState<string>('03');
   const [isPlayingVideo, setIsPlayingVideo] = useState(false);
   const [showTranscript, setShowTranscript] = useState(false);
 
@@ -364,74 +305,7 @@ export function ParticipationGuideSection({
           </div>
         </div>
 
-        {/* Part 2: Stap voor stap — 6 manieren waarop je kunt meedenken */}
-        <div className="space-y-8 pt-6 border-t border-[#E8EFEF]">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="space-y-2 max-w-2xl">
-              <p className="text-xs font-semibold text-[#007A6E]">
-                Stap voor stap
-              </p>
-              <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#0B1324] [text-wrap:balance]">
-                6 manieren waarop je kunt meedenken
-              </h3>
-            </div>
-            <p className="text-sm leading-relaxed text-[#475569] max-w-md">
-              In elke stap van een plan in straat, buurt of wijk laten we vooraf
-              duidelijk zien hoe jij kunt meedoen.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {PARTICIPATION_STEPS.map((step) => {
-              const isSelected = selectedStep === step.number;
-              return (
-                <button
-                  key={step.number}
-                  type="button"
-                  onClick={() => setSelectedStep(step.number)}
-                  aria-pressed={isSelected}
-                  className={`text-left p-6 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between gap-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007A6E] ${
-                    isSelected
-                      ? 'bg-[#F7FAFA] border-[#007A6E] ring-1 ring-[#007A6E]'
-                      : 'bg-white border-[#E2ECEB] hover:border-[#94A3B8]'
-                  }`}
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-3">
-                      <span
-                        className={`inline-flex items-center justify-center w-8 h-8 rounded-xl text-xs font-mono font-semibold tabular-nums shrink-0 ${
-                          isSelected
-                            ? 'bg-[#007A6E] text-white'
-                            : 'bg-[#E6F4F1] text-[#007A6E]'
-                        }`}
-                      >
-                        {step.number}
-                      </span>
-                      <h4 className="text-lg font-semibold text-[#0B1324]">
-                        {step.title}
-                      </h4>
-                    </div>
-                    <p className="text-sm leading-relaxed text-[#334155] pl-11">
-                      {step.description}
-                    </p>
-                  </div>
-
-                  <div className="pt-4 border-t border-[#E8EFEF] pl-11 space-y-1">
-                    <p className="flex items-center gap-1.5 text-xs font-semibold text-[#007A6E]">
-                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                      <span>Toepassing op DenkMee.com</span>
-                    </p>
-                    <p className="text-xs leading-relaxed text-[#475569]">
-                      {step.application}
-                    </p>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Part 3: Jouw rechten als inwoner — Midnight Navy Accent Banner */}
+        {/* Part 2: Jouw rechten als inwoner — Midnight Navy Accent Banner */}
         <div className="bg-[#0B1324] text-white rounded-3xl p-7 sm:p-10 space-y-8 shadow-[0_24px_60px_-24px_rgba(11,19,36,0.32)]">
           <div className="max-w-2xl space-y-2">
             <p className="text-xs font-semibold text-[#2DD4BF]">
