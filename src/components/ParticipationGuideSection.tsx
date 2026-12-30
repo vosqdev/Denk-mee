@@ -1,30 +1,5 @@
 import { useState } from 'react';
-import { Play, ShieldCheck } from 'lucide-react';
-
-interface ParticipationGuideSectionProps {
-  onJumpToProjects: () => void;
-}
-
-const CITIZEN_PROMISES = [
-  {
-    number: '01',
-    title: 'Alles komt in één verslag',
-    description:
-      'Elke stem, elk idee en elke reactie wordt netjes verzameld in een openbaar participatieverslag.',
-  },
-  {
-    number: '02',
-    title: 'Duidelijke uitleg terug',
-    description:
-      'Het ontwerpteam, de initiatiefnemer en de gemeente laten eerlijk zien wát er met alle ideeën is gedaan en waarom.',
-  },
-  {
-    number: '03',
-    title: 'Iedereen telt even zwaar',
-    description:
-      'Jong en oud, huurder of huiseigenaar, directe buur of lokale ondernemer: ieders stem weegt even zwaar mee.',
-  },
-];
+import { Play } from 'lucide-react';
 
 const VIDEO_KEY_POINTS = [
   {
@@ -49,9 +24,7 @@ const VIDEO_KEY_POINTS = [
   },
 ];
 
-export function ParticipationGuideSection({
-  onJumpToProjects,
-}: ParticipationGuideSectionProps) {
+export function ParticipationGuideSection() {
   const [isPlayingVideo, setIsPlayingVideo] = useState(false);
   const [showTranscript, setShowTranscript] = useState(false);
 
@@ -302,64 +275,6 @@ export function ParticipationGuideSection({
                 </ol>
               </div>
             )}
-          </div>
-        </div>
-
-        {/* Part 2: Jouw rechten als inwoner — Midnight Navy Accent Banner */}
-        <div className="bg-[#0B1324] text-white rounded-3xl p-7 sm:p-10 space-y-8 shadow-[0_24px_60px_-24px_rgba(11,19,36,0.32)]">
-          <div className="max-w-2xl space-y-2">
-            <p className="text-xs font-semibold text-[#2DD4BF]">
-              Jouw rechten als inwoner
-            </p>
-            <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-white [text-wrap:balance]">
-              Eerlijke uitleg wat er met jouw mening gebeurt
-            </h3>
-            <p className="text-sm sm:text-[15px] leading-relaxed text-[#CBD5E1]">
-              De wet zorgt ervoor dat meedenken geen loos praatje is. Dit zijn
-              de drie beloftes waar je op mag rekenen:
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-0 md:divide-x md:divide-white/10 border-t border-b border-white/10 py-6">
-            {CITIZEN_PROMISES.map((promise, idx) => (
-              <div
-                key={promise.number}
-                className={`space-y-2 ${
-                  idx === 0
-                    ? 'md:pr-6'
-                    : idx === 1
-                    ? 'md:px-6'
-                    : 'md:pl-6'
-                }`}
-              >
-                <p className="text-xs font-mono font-semibold tabular-nums text-[#2DD4BF]">
-                  {promise.number}.
-                </p>
-                <h4 className="text-base font-semibold text-white">
-                  {promise.title}
-                </h4>
-                <p className="text-sm leading-relaxed text-[#CBD5E1]">
-                  {promise.description}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <p className="flex items-center gap-2 text-xs text-[#94A3B8]">
-              <ShieldCheck className="w-4 h-4 text-[#2DD4BF] shrink-0" />
-              <span>
-                DenkMee.com · Participatie in uw straat, buurt en wijk
-              </span>
-            </p>
-
-            <button
-              type="button"
-              onClick={onJumpToProjects}
-              className="px-5 py-2.5 text-sm font-semibold text-white bg-[#007A6E] hover:bg-[#008F81] rounded-xl transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2DD4BF]"
-            >
-              Bekijk alle projecten
-            </button>
           </div>
         </div>
       </div>

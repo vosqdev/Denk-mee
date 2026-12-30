@@ -647,8 +647,8 @@ export default function App() {
           </div>
         </section>
 
-        {/* What is participation — Omgevingswet video, 6 steps, and citizen rights */}
-        <ParticipationGuideSection onJumpToProjects={scrollToProjects} />
+        {/* What is participation — Omgevingswet video */}
+        <ParticipationGuideSection />
 
         {/* Pricing / Tarieven — 3 DenkMee.com options */}
         <PricingSection onSelectOption={handleSelectPricingOption} />
