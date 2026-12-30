@@ -11,7 +11,11 @@ import {
 } from './components/PricingSection';
 import { AdminDemoSection } from './components/AdminDemoSection';
 import { ContactDraftSection } from './components/ContactDraftSection';
-import { HERO_IMAGE, SEED_PROJECTS } from './data/seedProjects';
+import {
+  HERO_IMAGE,
+  resolveProjectSketchImage,
+  SEED_PROJECTS,
+} from './data/seedProjects';
 import {
   ADMIN_EMAIL,
   auth,
@@ -85,11 +89,13 @@ export default function App() {
         if (active) {
           const hydratedRemote = remote.map((project) => {
             const seed = SEED_BY_ID.get(project.id);
-            if (!seed) return project;
+            const resolvedSketch = resolveProjectSketchImage(project);
             return {
               ...project,
-              imageUrl: project.imageUrl ?? seed.imageUrl,
-              imageAlt: project.imageAlt ?? seed.imageAlt,
+              imageUrl:
+                project.imageUrl ?? resolvedSketch.imageUrl ?? seed?.imageUrl,
+              imageAlt:
+                project.imageAlt ?? resolvedSketch.imageAlt ?? seed?.imageAlt,
             };
           });
           setFirestoreProjects(hydratedRemote);
@@ -262,13 +268,12 @@ export default function App() {
         user.uid
       );
       const seed = SEED_BY_ID.get(updated.id);
-      const hydrated: Project = seed
-        ? {
-            ...updated,
-            imageUrl: updated.imageUrl ?? seed.imageUrl,
-            imageAlt: updated.imageAlt ?? seed.imageAlt,
-          }
-        : updated;
+      const resolvedSketch = resolveProjectSketchImage(updated);
+      const hydrated: Project = {
+        ...updated,
+        imageUrl: updated.imageUrl ?? resolvedSketch.imageUrl ?? seed?.imageUrl,
+        imageAlt: updated.imageAlt ?? resolvedSketch.imageAlt ?? seed?.imageAlt,
+      };
 
       setFirestoreProjects((prev) => {
         const exists = prev.some((item) => item.id === hydrated.id);

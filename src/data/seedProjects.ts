@@ -13,6 +13,56 @@ export const HERO_IMAGE = {
   alt: 'Illustratie van een Nederlandse grachtenbuurt waar bewoners op een houten bank gezamenlijk plannen voor de openbare ruimte bekijken',
 };
 
+export const RIETWEG_SKETCH_IMAGE = {
+  src: '/assets/aistudio/Scherm_afbeelding_2026-12-30_om_10.23.02_8f079ffd.png',
+  alt: 'Luchtfoto en projectschets van ontwikkellocatie De Rietweg',
+};
+
+export const ZEEWOLDE_SKETCH_IMAGE = {
+  src: '/assets/aistudio/ossenkampweg_eindbeeld_3bf9c45f_3bf9c45f.png',
+  alt: 'Inspiratiebeeld en projectschets Ossenkampweg in Zeewolde',
+};
+
+export function resolveProjectSketchImage(project: {
+  id?: string;
+  title?: string;
+  neighborhood?: string;
+  municipality?: string;
+  location?: { address?: string };
+  imageUrl?: string;
+  imageAlt?: string;
+}): { imageUrl?: string; imageAlt?: string } {
+  if (project.imageUrl) {
+    return { imageUrl: project.imageUrl, imageAlt: project.imageAlt };
+  }
+
+  const haystack = [
+    project.id ?? '',
+    project.title ?? '',
+    project.neighborhood ?? '',
+    project.municipality ?? '',
+    project.location?.address ?? '',
+  ]
+    .join(' ')
+    .toLowerCase();
+
+  if (haystack.includes('rietweg')) {
+    return {
+      imageUrl: RIETWEG_SKETCH_IMAGE.src,
+      imageAlt: RIETWEG_SKETCH_IMAGE.alt,
+    };
+  }
+
+  if (haystack.includes('zeewolde') || haystack.includes('ossenkampweg')) {
+    return {
+      imageUrl: ZEEWOLDE_SKETCH_IMAGE.src,
+      imageAlt: ZEEWOLDE_SKETCH_IMAGE.alt,
+    };
+  }
+
+  return {};
+}
+
 const STORAGE_KEY = 'denkmee_prototype_store_v1';
 
 export const DUTCH_LOCATION_PRESETS = [

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { resolveProjectSketchImage } from '../data/seedProjects';
 import { Project } from '../types/participation';
 
 interface ProjectVisualProps {
@@ -10,14 +11,19 @@ export function ProjectVisual({
   project,
   className = 'aspect-[4/3]',
 }: ProjectVisualProps) {
+  const { imageUrl, imageAlt } = resolveProjectSketchImage(project);
   const [imgFailed, setImgFailed] = useState(false);
 
-  if (project.imageUrl && !imgFailed) {
+  useEffect(() => {
+    setImgFailed(false);
+  }, [imageUrl]);
+
+  if (imageUrl && !imgFailed) {
     return (
       <div className={`relative overflow-hidden bg-[#EEF4F3] ${className}`}>
         <img
-          src={project.imageUrl}
-          alt={project.imageAlt ?? `Voorbeeldillustratie voor ${project.title}`}
+          src={imageUrl}
+          alt={imageAlt ?? `Projectschets voor ${project.title}`}
           referrerPolicy="no-referrer"
           onError={() => setImgFailed(true)}
           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
