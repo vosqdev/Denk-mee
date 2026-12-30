@@ -12,7 +12,12 @@ import {
   updateDoc,
   where,
 } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from '../firebase';
+import {
+  db,
+  handleFirestoreError,
+  isFirestoreOfflineOrUnavailable,
+  OperationType,
+} from '../firebase';
 import { normalizeProjectCategory } from '../data/seedProjects';
 import {
   Project,
@@ -271,6 +276,9 @@ export async function fetchPublishedProjectsWithMigrations(): Promise<{
       migrations,
     };
   } catch (error) {
+    if (isFirestoreOfflineOrUnavailable(error)) {
+      return { projects: [], migrations: [] };
+    }
     handleFirestoreError(error, OperationType.LIST, path);
   }
 }
@@ -305,6 +313,9 @@ export async function fetchHiddenSeedIds(): Promise<string[]> {
       (item): item is string => typeof item === 'string' && item.length > 0
     );
   } catch (error) {
+    if (isFirestoreOfflineOrUnavailable(error)) {
+      return [];
+    }
     handleFirestoreError(error, OperationType.GET, path);
   }
 }
