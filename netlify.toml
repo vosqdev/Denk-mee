@@ -1,0 +1,15 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Firebase Web SDK requires its public client apiKey in browser bundles;
+  # access control is enforced by Firestore Security Rules.
+  # Disabling smart heuristic scanning prevents false positives on the public
+  # Firebase client key while keeping explicit Netlify secret variable scanning active.
+  SECRETS_SCAN_SMART_DETECTION_ENABLED = "false"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

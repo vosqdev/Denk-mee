@@ -7,7 +7,6 @@ import {
   Lock,
   LogIn,
   LogOut,
-  MapPin,
   Pencil,
   Plus,
   ShieldAlert,
@@ -16,10 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { ADMIN_EMAIL } from '../firebase';
-import {
-  buildOpenStreetMapEmbedUrl,
-  DUTCH_LOCATION_PRESETS,
-} from '../data/seedProjects';
+import { DUTCH_LOCATION_PRESETS } from '../data/seedProjects';
 import { NewProjectInput } from '../services/projectService';
 import {
   Project,
@@ -28,6 +24,7 @@ import {
   ProjectTimelineStep,
 } from '../types/participation';
 import { MunicipalityAnalyzerPanel } from './MunicipalityAnalyzerPanel';
+import { OsmLocationPicker } from './OsmLocationPicker';
 
 interface AdminDemoSectionProps {
   authReady: boolean;
@@ -202,14 +199,6 @@ export function AdminDemoSection({
     parsedLat <= 54.0 &&
     parsedLon >= 3.0 &&
     parsedLon <= 7.5;
-
-  const handleApplyPreset = (presetIndex: number) => {
-    const preset = DUTCH_LOCATION_PRESETS[presetIndex];
-    if (!preset) return;
-    setAddress(preset.address);
-    setLatitude(String(preset.latitude));
-    setLongitude(String(preset.longitude));
-  };
 
   const handleUpdateTimelineStep = (
     index: number,
@@ -616,7 +605,7 @@ export function AdminDemoSection({
                   className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
                   noValidate
                 >
-                  <div className="lg:col-span-8 bg-[#F7FAFA] border border-[#E2ECEB] rounded-2xl p-6 space-y-6">
+                  <div className="lg:col-span-7 bg-[#F7FAFA] border border-[#E2ECEB] rounded-2xl p-6 space-y-6">
                     <div className="space-y-4">
                       <h3 className="text-sm font-semibold text-[#0B1324]">
                         01. Basisgegevens project
@@ -1078,108 +1067,34 @@ export function AdminDemoSection({
                     </div>
                   </div>
 
-                  <div className="lg:col-span-4 bg-white border border-[#E2ECEB] rounded-2xl overflow-hidden space-y-4 p-5">
-                    <div className="space-y-1">
-                      <p className="flex items-center gap-1.5 text-xs font-semibold text-[#007A6E]">
-                        <MapPin className="w-3.5 h-3.5" />
-                        <span>04. Locatie op OpenStreetMap</span>
-                      </p>
-                      <p className="text-xs text-[#475569]">
-                        Kies een Nederlandse locatie of vul eigen adres en
-                        coördinaten in voor de projectkaart.
-                      </p>
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="location-preset"
-                        className="block text-xs font-semibold text-[#334155] mb-1"
-                      >
-                        Snelkeuze Nederlandse locatie
-                      </label>
-                      <select
-                        id="location-preset"
-                        defaultValue="4"
-                        onChange={(e) =>
-                          handleApplyPreset(Number(e.target.value))
-                        }
-                        className="w-full px-3 py-2 text-xs bg-[#F7FAFA] border border-[#DCE5E4] rounded-xl text-[#0F172A] focus:outline-none focus:border-[#007A6E]"
-                      >
-                        {DUTCH_LOCATION_PRESETS.map((preset, index) => (
-                          <option key={preset.label} value={index}>
-                            {preset.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="new-proj-address"
-                        className="block text-xs font-semibold text-[#334155] mb-1"
-                      >
-                        Adres of plekomschrijving
-                      </label>
-                      <input
-                        id="new-proj-address"
-                        type="text"
-                        maxLength={200}
-                        value={address}
-                        onChange={(e) => setAddress(e.target.value)}
-                        className="w-full px-3 py-2 text-xs bg-white border border-[#DCE5E4] rounded-xl text-[#0F172A]"
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label
-                          htmlFor="new-proj-lat"
-                          className="block text-xs font-semibold text-[#334155] mb-1"
-                        >
-                          Breedtegraad (lat)
-                        </label>
-                        <input
-                          id="new-proj-lat"
-                          type="text"
-                          value={latitude}
-                          onChange={(e) => setLatitude(e.target.value)}
-                          className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-[#DCE5E4] rounded-xl text-[#0F172A]"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="new-proj-lon"
-                          className="block text-xs font-semibold text-[#334155] mb-1"
-                        >
-                          Lengtegraad (lon)
-                        </label>
-                        <input
-                          id="new-proj-lon"
-                          type="text"
-                          value={longitude}
-                          onChange={(e) => setLongitude(e.target.value)}
-                          className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-[#DCE5E4] rounded-xl text-[#0F172A]"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="border border-[#E2ECEB] rounded-xl overflow-hidden bg-[#EEF5F4]">
-                      {hasValidCoords ? (
-                        <iframe
-                          title="Voorbeeld OpenStreetMap locatie"
-                          src={buildOpenStreetMapEmbedUrl(parsedLat, parsedLon)}
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                          className="w-full h-52 border-0"
-                        />
-                      ) : (
-                        <div className="h-52 flex items-center justify-center p-4 text-center text-xs text-[#475569]">
-                          Vul geldige Nederlandse coördinaten in om het
-                          kaartvoorbeeld te laden.
-                        </div>
-                      )}
-                    </div>
-                  </div>
+                  <OsmLocationPicker
+                    user={user}
+                    address={address}
+                    latitude={latitude}
+                    longitude={longitude}
+                    neighborhoodHint={neighborhood}
+                    municipalityHint={municipality}
+                    onLocationChange={(next) => {
+                      setLatitude(next.latitude);
+                      setLongitude(next.longitude);
+                      if (next.address) {
+                        setAddress(next.address);
+                      }
+                      if (next.neighborhood && !neighborhood.trim()) {
+                        setNeighborhood(next.neighborhood);
+                      }
+                      if (
+                        next.municipality &&
+                        (!municipality.trim() ||
+                          municipality.trim() === 'Voorbeeldgemeente Waterland')
+                      ) {
+                        setMunicipality(next.municipality);
+                      }
+                    }}
+                    onAddressChange={setAddress}
+                    onLatitudeChange={setLatitude}
+                    onLongitudeChange={setLongitude}
+                  />
                 </form>
               </div>
             ) : activeTab === 'analyze' ? (

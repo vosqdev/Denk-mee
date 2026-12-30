@@ -692,6 +692,215 @@ async function startServer() {
     }
   );
 
+  interface NominatimAddress {
+    road?: string;
+    pedestrian?: string;
+    footway?: string;
+    cycleway?: string;
+    square?: string;
+    house_number?: string;
+    neighbourhood?: string;
+    suburb?: string;
+    quarter?: string;
+    village?: string;
+    town?: string;
+    city?: string;
+    municipality?: string;
+  }
+
+  interface NominatimPlace {
+    lat?: string;
+    lon?: string;
+    display_name?: string;
+    address?: NominatimAddress;
+  }
+
+  function formatDutchOsmAddress(item: NominatimPlace): {
+    label: string;
+    shortAddress: string;
+    municipality: string;
+    neighborhood: string;
+  } {
+    const addr = item.address ?? {};
+    const street =
+      addr.road ||
+      addr.pedestrian ||
+      addr.square ||
+      addr.cycleway ||
+      addr.footway ||
+      '';
+    const streetLine = [street, addr.house_number].filter(Boolean).join(' ').trim();
+    const locality =
+      addr.village || addr.town || addr.city || addr.municipality || '';
+    const neighborhood =
+      addr.neighbourhood || addr.quarter || addr.suburb || locality || '';
+    const municipality = addr.municipality || addr.city || addr.town || locality || '';
+
+    const parts = [streetLine, locality].filter(Boolean);
+    const shortAddress =
+      parts.length > 0
+        ? parts.join(', ').slice(0, 200)
+        : clampText(item.display_name, 'Nederland', 2, 200);
+    const label = clampText(item.display_name, shortAddress, 2, 240);
+
+    return {
+      label,
+      shortAddress,
+      municipality: clampText(municipality, '', 0, 100),
+      neighborhood: clampText(neighborhood, '', 0, 100),
+    };
+  }
+
+  app.get(
+    '/api/osm/search',
+    verifyAdminRequest,
+    async (req: Request, res: Response) => {
+      const rawQuery = typeof req.query.q === 'string' ? req.query.q : '';
+      const q = rawQuery
+        .replace(/[\u0000-\u001F\u007F]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      if (q.length < 2 || q.length > 160) {
+        res.status(400).json({
+          error: 'Vul een adres, straatnaam of plaats in (2 tot 160 tekens).',
+        });
+        return;
+      }
+
+      try {
+        const params = new URLSearchParams({
+          q,
+          format: 'jsonv2',
+          addressdetails: '1',
+          countrycodes: 'nl',
+          limit: '5',
+          'accept-language': 'nl',
+        });
+
+        const upstream = await fetch(
+          `https://nominatim.openstreetmap.org/search?${params.toString()}`,
+          {
+            headers: {
+              'User-Agent': 'DenkMee.com/1.0 (VOVON development, Elburg)',
+              Accept: 'application/json',
+            },
+            signal: AbortSignal.timeout(8000),
+          }
+        );
+
+        if (!upstream.ok) {
+          res.status(502).json({
+            error:
+              'OpenStreetMap adreszoeker reageert tijdelijk niet. Probeer het zo opnieuw.',
+          });
+          return;
+        }
+
+        const rawList = (await upstream.json()) as unknown;
+        const items = Array.isArray(rawList)
+          ? (rawList as NominatimPlace[])
+          : [];
+
+        const results = items
+          .map((item) => {
+            const lat = Number.parseFloat(String(item.lat ?? ''));
+            const lon = Number.parseFloat(String(item.lon ?? ''));
+            if (
+              !Number.isFinite(lat) ||
+              !Number.isFinite(lon) ||
+              lat < 50.0 ||
+              lat > 54.0 ||
+              lon < 3.0 ||
+              lon > 7.5
+            ) {
+              return null;
+            }
+            const formatted = formatDutchOsmAddress(item);
+            return {
+              latitude: Number(lat.toFixed(5)),
+              longitude: Number(lon.toFixed(5)),
+              ...formatted,
+            };
+          })
+          .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+
+        res.json({ results });
+      } catch (error) {
+        console.error('OSM search error:', error);
+        res.status(502).json({
+          error:
+            'Adres opzoeken via OpenStreetMap is tijdelijk niet gelukt. Probeer het opnieuw.',
+        });
+      }
+    }
+  );
+
+  app.get(
+    '/api/osm/reverse',
+    verifyAdminRequest,
+    async (req: Request, res: Response) => {
+      const lat = Number.parseFloat(String(req.query.lat ?? ''));
+      const lon = Number.parseFloat(String(req.query.lon ?? ''));
+
+      if (
+        !Number.isFinite(lat) ||
+        !Number.isFinite(lon) ||
+        lat < 50.0 ||
+        lat > 54.0 ||
+        lon < 3.0 ||
+        lon > 7.5
+      ) {
+        res.status(400).json({
+          error: 'Kies een locatie binnen Nederland op de kaart.',
+        });
+        return;
+      }
+
+      try {
+        const params = new URLSearchParams({
+          lat: lat.toFixed(5),
+          lon: lon.toFixed(5),
+          format: 'jsonv2',
+          addressdetails: '1',
+          zoom: '18',
+          'accept-language': 'nl',
+        });
+
+        const upstream = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?${params.toString()}`,
+          {
+            headers: {
+              'User-Agent': 'DenkMee.com/1.0 (VOVON development, Elburg)',
+              Accept: 'application/json',
+            },
+            signal: AbortSignal.timeout(8000),
+          }
+        );
+
+        if (!upstream.ok) {
+          res.status(502).json({
+            error: 'Adres ophalen bij deze kaartlocatie is mislukt.',
+          });
+          return;
+        }
+
+        const item = (await upstream.json()) as NominatimPlace;
+        const formatted = formatDutchOsmAddress(item);
+        res.json({
+          latitude: Number(lat.toFixed(5)),
+          longitude: Number(lon.toFixed(5)),
+          ...formatted,
+        });
+      } catch (error) {
+        console.error('OSM reverse error:', error);
+        res.status(502).json({
+          error: 'Adres ophalen bij deze kaartlocatie is tijdelijk niet gelukt.',
+        });
+      }
+    }
+  );
+
   if (!IS_PRODUCTION) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
