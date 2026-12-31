@@ -38,21 +38,22 @@ export function ParticipationGuideSection() {
         <div className="space-y-8">
           <div className="max-w-3xl space-y-4">
             <p className="text-xs font-semibold text-[#007A6E]">
-              Simpel uitgelegd · Wat is participatie?
+              Wat is participatie?
             </p>
             <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#0B1324] leading-[1.15] [text-wrap:balance]">
               Hoe werkt meedenken volgens de Omgevingswet?
             </h2>
             <p className="text-base leading-relaxed text-[#334155]">
-              Participatie betekent dat inwoners, buren, verenigingen en
-              ondernemers vroegtijdig meepraten en meedenken over plannen in hun
-              eigen straat, buurt of wijk — nog voordat definitieve besluiten
-              worden genomen.
+              Participatie betekent volgens de wet dat inwoners, buren,
+              verenigingen, stakeholders en ondernemers vroegtijdig meepraten en
+              meedenken over plannen in hun eigen dorp, straat, buurt of wijk —
+              nog voordat definitieve besluiten door de gemeente worden genomen.
             </p>
             <p className="text-[15px] leading-relaxed text-[#475569]">
               In Nederland is in de Omgevingswet afgesproken dat buren en
               inwoners vroeg mogen meepraten over veranderingen in hun
-              leefomgeving. Hieronder leggen we in 2 minuten uit hoe dat werkt.
+              leefomgeving. Hieronder legt de overheid in 2 minuten uit hoe dat
+              werkt.
             </p>
           </div>
 
