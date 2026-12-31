@@ -17,6 +17,8 @@ interface PricingTier {
   title: string;
   optionValue: PricingOptionName;
   scopeLabel: string;
+  priceTitle: string;
+  priceSubtitle: string;
   description: string;
   features: string[];
   ctaLabel: string;
@@ -32,6 +34,8 @@ const PRICING_TIERS: PricingTier[] = [
     title: 'Project aanmelden op denkmee.com',
     optionValue: 'Optie 1: Project aanmelden op denkmee.com',
     scopeLabel: 'Per project',
+    priceTitle: 'Gratis',
+    priceSubtitle: 'Voor uitbreiding: neem contact op',
     description:
       'Maak uw initiatief of gemeentelijk plan direct zichtbaar, overzichtelijk en vindbaar voor omwonenden op het centrale overzicht van DenkMee.com.',
     features: [
@@ -51,6 +55,8 @@ const PRICING_TIERS: PricingTier[] = [
     title: 'Participatie website maken',
     optionValue: 'Optie 2: Participatie website maken',
     scopeLabel: 'Eigen website',
+    priceTitle: 'Tarief op aanvraag',
+    priceSubtitle: 'Voor tarieven: neem contact op',
     description:
       'Een eigen, toegankelijke participatiewebsite op maat voor uw buurtplan of gebiedsontwikkeling, volledig in de uitstraling van uw project.',
     features: [
@@ -71,6 +77,8 @@ const PRICING_TIERS: PricingTier[] = [
     title: 'Volledig participatie pakket vanuit denkmee.com',
     optionValue: 'Optie 3: Volledig participatie pakket vanuit denkmee.com',
     scopeLabel: 'Volledig traject',
+    priceTitle: 'Tarief op aanvraag',
+    priceSubtitle: 'Voor tarieven: neem contact op',
     description:
       'Volledige ontzorging van eerste verkenning en digitale participatie tot gestructureerde terugkoppeling richting buurt en bestuur.',
     features: [
@@ -94,10 +102,10 @@ export function PricingSection({ onSelectOption }: PricingSectionProps) {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
         <div className="max-w-2xl mx-auto text-center space-y-3.5">
           <p className="text-xs font-semibold tracking-wide text-[#007A6E]">
-            Hoe werkt het · VOVON development, Elburg
+            Hoe werkt het
           </p>
           <h2 className="text-3xl sm:text-[2.5rem] font-bold tracking-tight text-[#0B1324] leading-[1.12] [text-wrap:balance]">
-            Kies de aanpak die past bij uw project
+            Kies de aanpak die past bij uw project of initiatief
           </h2>
           <p className="text-[15px] sm:text-base leading-relaxed text-[#475569]">
             Elk participatietraject heeft een eigen schaal en ritme. Kies de
@@ -250,14 +258,14 @@ export function PricingSection({ onSelectOption }: PricingSectionProps) {
                             isDark ? 'text-white' : 'text-[#0B1324]'
                           }`}
                         >
-                          Tarief op aanvraag
+                          {tier.priceTitle}
                         </p>
                         <p
                           className={`text-xs mt-0.5 ${
                             isDark ? 'text-[#2DD4BF]' : 'text-[#007A6E]'
                           }`}
                         >
-                          Voor tarieven: neem contact op
+                          {tier.priceSubtitle}
                         </p>
                       </div>
                       <span
@@ -286,37 +294,6 @@ export function PricingSection({ onSelectOption }: PricingSectionProps) {
               </article>
             );
           })}
-        </div>
-
-        {/* Quiet architectural reassurance strip */}
-        <div className="pt-8 border-t border-[#DCE6E4] grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
-          <div className="space-y-1">
-            <p className="text-sm font-semibold text-[#0B1324]">
-              Helder voorstel op maat
-            </p>
-            <p className="text-xs leading-relaxed text-[#64748B]">
-              Geen vaste standaardtarieven — neem contact op voor een passend
-              tarief afgestemd op de omvang van uw project.
-            </p>
-          </div>
-          <div className="space-y-1">
-            <p className="text-sm font-semibold text-[#0B1324]">
-              VOVON development uit Elburg
-            </p>
-            <p className="text-xs leading-relaxed text-[#64748B]">
-              DenkMee.com is bedacht en ontwikkeld in Elburg met korte lijnen,
-              persoonlijk contact en oog voor kwaliteit.
-            </p>
-          </div>
-          <div className="space-y-1">
-            <p className="text-sm font-semibold text-[#0B1324]">
-              Aansluitend op de Omgevingswet
-            </p>
-            <p className="text-xs leading-relaxed text-[#64748B]">
-              Elke optie ondersteunt transparante, laagdrempelige participatie
-              voor straat, buurt en wijk.
-            </p>
-          </div>
         </div>
       </div>
     </section>

@@ -62,7 +62,7 @@ export function ProjectDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#0B1324]/60 backdrop-blur-[2px] flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-[60] bg-[#0B1324]/60 backdrop-blur-[2px] flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="project-modal-title"

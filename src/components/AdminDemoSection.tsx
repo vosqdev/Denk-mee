@@ -49,6 +49,7 @@ interface AdminDemoSectionProps {
   ) => Promise<void>;
   onDeleteProject: (projectId: string) => Promise<void>;
   onOpenProject: (projectId: string) => void;
+  onClose: () => void;
 }
 
 const CATEGORIES: ProjectCategory[] = [
@@ -96,6 +97,7 @@ export function AdminDemoSection({
   onUpdateProject,
   onDeleteProject,
   onOpenProject,
+  onClose,
 }: AdminDemoSectionProps) {
   const [activeTab, setActiveTab] = useState<'form' | 'projects' | 'analyze'>(
     'projects'
@@ -188,6 +190,14 @@ export function AdminDemoSection({
     setFormError('');
     setFormFeedback('');
   }, [editingProject]);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
 
   const parsedLat = Number.parseFloat(latitude);
   const parsedLon = Number.parseFloat(longitude);
@@ -374,137 +384,127 @@ export function AdminDemoSection({
   };
 
   return (
-    <section
+    <div
       id="beheer"
-      className="py-16 sm:py-20 border-t border-[#E8EFEF] bg-white"
+      className="fixed inset-0 z-50 bg-[#0B1324]/60 backdrop-blur-[2px] flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="admin-modal-title"
+      onClick={onClose}
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="max-w-2xl space-y-2">
-            <p className="text-xs font-semibold text-[#007A6E]">
-              Beheeromgeving · Websitebeheerder
-            </p>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#0B1324] [text-wrap:balance]">
-              Projecten toevoegen, bewerken en verwijderen
+      <div
+        className={`w-full ${
+          isAdmin ? 'max-w-6xl' : 'max-w-md'
+        } max-h-[92vh] overflow-y-auto bg-white border border-[#E2ECEB] rounded-3xl shadow-2xl my-auto`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-sm border-b border-[#E8EFEF] px-6 py-4 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Lock className="w-4 h-4 text-[#007A6E] shrink-0" />
+            <h2
+              id="admin-modal-title"
+              className="text-base font-bold text-[#0B1324] truncate"
+            >
+              Beheer
             </h2>
-            <p className="text-[15px] leading-relaxed text-[#475569]">
-              Uitsluitend de websitebeheerder (
-              <span className="font-mono text-xs text-[#0B1324]">
-                {ADMIN_EMAIL}
-              </span>
-              ) heeft toegang om projecten met projectkaart,
-              OpenStreetMap-locatie, tijdlijn en initiatiefnemer op DenkMee.com
-              toe te voegen, te wijzigen of te verwijderen.
-            </p>
           </div>
 
-          {user && (
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <span className="text-xs text-[#475569] font-mono">
-                {user.email}
-              </span>
-              <button
-                type="button"
-                disabled={authBusy}
-                onClick={() => void onSignOut()}
-                className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-[#0B1324] bg-white border border-[#DCE5E4] hover:bg-[#F2F7F6] rounded-xl transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                <span>Uitloggen</span>
-              </button>
-            </div>
-          )}
+          <div className="flex items-center gap-2 shrink-0">
+            {user && (
+              <>
+                <span className="hidden sm:inline text-xs text-[#64748B] font-mono">
+                  {user.email}
+                </span>
+                <button
+                  type="button"
+                  disabled={authBusy}
+                  onClick={() => void onSignOut()}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0B1324] bg-white border border-[#DCE5E4] hover:bg-[#F2F7F6] rounded-xl transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Uitloggen</span>
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Sluit beheervenster"
+              className="inline-flex items-center justify-center w-9 h-9 rounded-xl text-[#475569] hover:text-[#0B1324] hover:bg-[#F2F7F6] transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007A6E]"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
-        {!authReady ? (
-          <div className="bg-[#F7FAFA] border border-[#E2ECEB] rounded-2xl p-6 text-sm text-[#475569]">
-            Beheerstatus controleren...
-          </div>
-        ) : !user ? (
-          <div className="bg-[#F7FAFA] border border-[#E2ECEB] rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="space-y-2 max-w-xl">
-              <p className="flex items-center gap-2 text-xs font-semibold text-[#007A6E]">
-                <Lock className="w-4 h-4 shrink-0" />
-                <span>Beveiligd beheergedeelte</span>
-              </p>
-              <h3 className="text-lg font-bold text-[#0B1324]">
-                Log in als beheerder om projecten te beheren
-              </h3>
-              <p className="text-sm leading-relaxed text-[#475569]">
-                Bezoekers kunnen alle projecten en projectkaarten vrij bekijken.
-                Het toevoegen, bewerken en verwijderen van projecten is
-                exclusief voorbehouden aan{' '}
-                <span className="font-mono text-xs text-[#0B1324]">
-                  {ADMIN_EMAIL}
-                </span>
-                .
-              </p>
+        <div className="p-6 sm:p-7">
+          {!authReady ? (
+            <div className="py-6 text-center text-sm text-[#475569]">
+              Beheerstatus controleren...
+            </div>
+          ) : !user ? (
+            <div className="py-4 text-center space-y-5">
+              <div className="space-y-1.5">
+                <h3 className="text-lg font-bold text-[#0B1324]">
+                  Beheerder inloggen
+                </h3>
+                <p className="text-sm text-[#475569]">
+                  Log in met uw beheeraccount om projecten te beheren.
+                </p>
+              </div>
               {authError && (
                 <p
                   role="alert"
-                  className="text-xs font-medium text-[#991B1B] pt-1"
+                  className="text-xs font-medium text-[#991B1B]"
                 >
                   {authError}
                 </p>
               )}
-            </div>
-
-            <button
-              type="button"
-              disabled={authBusy}
-              onClick={() => void onSignIn()}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#007A6E] hover:bg-[#006359] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007A6E]"
-            >
-              <LogIn className="w-4 h-4" />
-              <span>
-                {authBusy ? 'Bezig met inloggen...' : 'Inloggen als beheerder'}
-              </span>
-            </button>
-          </div>
-        ) : !isAdmin ? (
-          <div className="bg-[#FEF2F2] border border-[#FECACA] rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="space-y-2 max-w-xl">
-              <p className="flex items-center gap-2 text-xs font-semibold text-[#991B1B]">
-                <ShieldAlert className="w-4 h-4 shrink-0" />
-                <span>Geen beheerdersrechten</span>
-              </p>
-              <h3 className="text-lg font-bold text-[#0B1324]">
-                Dit account mag geen projecten beheren
-              </h3>
-              <p className="text-sm leading-relaxed text-[#334155]">
-                U bent ingelogd met{' '}
-                <span className="font-mono text-xs font-medium text-[#0B1324]">
-                  {user.email ?? 'onbekend e-mailadres'}
-                </span>
-                . Alleen de beheerder{' '}
-                <span className="font-mono text-xs font-medium text-[#0B1324]">
-                  {ADMIN_EMAIL}
-                </span>{' '}
-                kan projecten op DenkMee.com toevoegen, bewerken of verwijderen.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
               <button
                 type="button"
                 disabled={authBusy}
                 onClick={() => void onSignIn()}
-                className="px-4 py-2 text-sm font-semibold text-white bg-[#007A6E] hover:bg-[#006359] rounded-xl transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60"
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#007A6E] hover:bg-[#006359] rounded-xl transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007A6E]"
               >
-                Ander account kiezen
-              </button>
-              <button
-                type="button"
-                disabled={authBusy}
-                onClick={() => void onSignOut()}
-                className="px-4 py-2 text-sm font-medium text-[#0B1324] bg-white border border-[#DCE5E4] hover:bg-[#F2F7F6] rounded-xl transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60"
-              >
-                Uitloggen
+                <LogIn className="w-4 h-4" />
+                <span>
+                  {authBusy ? 'Bezig met inloggen...' : 'Inloggen met Google'}
+                </span>
               </button>
             </div>
-          </div>
-        ) : (
-          <div className="space-y-6">
+          ) : !isAdmin ? (
+            <div className="py-3 space-y-4">
+              <div className="space-y-1.5">
+                <p className="flex items-center gap-2 text-xs font-semibold text-[#991B1B]">
+                  <ShieldAlert className="w-4 h-4 shrink-0" />
+                  <span>Geen beheerdersrechten</span>
+                </p>
+                <p className="text-sm text-[#334155]">
+                  Dit account heeft geen toegang tot het beheer van DenkMee.com.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  disabled={authBusy}
+                  onClick={() => void onSignIn()}
+                  className="flex-1 px-4 py-2 text-sm font-semibold text-white bg-[#007A6E] hover:bg-[#006359] rounded-xl transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60"
+                >
+                  Ander account kiezen
+                </button>
+                <button
+                  type="button"
+                  disabled={authBusy}
+                  onClick={() => void onSignOut()}
+                  className="px-4 py-2 text-sm font-medium text-[#0B1324] bg-white border border-[#DCE5E4] hover:bg-[#F2F7F6] rounded-xl transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60"
+                >
+                  Uitloggen
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E8EFEF] pb-4">
               <div
                 role="tablist"
@@ -1255,9 +1255,10 @@ export function AdminDemoSection({
                 )}
               </div>
             )}
-          </div>
-        )}
+            </div>
+          )}
+        </div>
       </div>
-    </section>
+    </div>
   );
 }

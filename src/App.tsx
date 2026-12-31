@@ -70,6 +70,7 @@ export default function App() {
   >('Alle');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
+  const [adminModalOpen, setAdminModalOpen] = useState(false);
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [selectedPricingOption, setSelectedPricingOption] =
     useState<PricingOptionName | null>(null);
@@ -262,9 +263,7 @@ export default function App() {
   const handleStartEditProject = (project: Project) => {
     setActiveProjectId(null);
     setEditingProject(project);
-    document
-      .getElementById('beheer')
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setAdminModalOpen(true);
   };
 
   const handleUpdateProject = async (
@@ -345,10 +344,8 @@ export default function App() {
       ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const scrollToAdmin = () => {
-    document
-      .getElementById('beheer')
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const openAdminModal = () => {
+    setAdminModalOpen(true);
   };
 
   const handleSelectPricingOption = (option: PricingOptionName) => {
@@ -360,7 +357,7 @@ export default function App() {
     <div id="top" className="min-h-screen flex flex-col bg-white text-[#0F172A]">
       <Header
         onJumpToContact={scrollToContact}
-        onJumpToAdmin={scrollToAdmin}
+        onJumpToAdmin={openAdminModal}
         isAdmin={isAdmin}
       />
 
@@ -653,29 +650,6 @@ export default function App() {
         {/* Pricing / Tarieven — 3 DenkMee.com options */}
         <PricingSection onSelectOption={handleSelectPricingOption} />
 
-        {/* Admin-only project management (vosqdevelopment@gmail.com) */}
-        <AdminDemoSection
-          authReady={authReady}
-          user={user}
-          isAdmin={isAdmin}
-          authBusy={authBusy}
-          authError={authError}
-          onSignIn={handleSignIn}
-          onSignOut={handleSignOut}
-          projects={allProjects}
-          savedProjectIds={savedProjectIds}
-          savingProject={savingProject}
-          deletingProjectId={deletingProjectId}
-          editingProject={editingProject}
-          onStartEditProject={handleStartEditProject}
-          onCancelEditProject={() => setEditingProject(null)}
-          onCreateProject={handleCreateProject}
-          onCreateProjectsBatch={handleCreateProjectsBatch}
-          onUpdateProject={handleUpdateProject}
-          onDeleteProject={handleDeleteProject}
-          onOpenProject={(id) => setActiveProjectId(id)}
-        />
-
         {/* Signature split contact card */}
         <ContactDraftSection selectedOption={selectedPricingOption} />
       </main>
@@ -706,15 +680,37 @@ export default function App() {
             <a href="#hoe-werkt-het" className="hover:text-[#007A6E]">
               Hoe werkt het
             </a>
-            <a href="#beheer" className="hover:text-[#007A6E]">
-              Beheer
-            </a>
             <a href="#contact" className="hover:text-[#007A6E]">
               Contact
             </a>
           </div>
         </div>
       </footer>
+
+      {adminModalOpen && (
+        <AdminDemoSection
+          authReady={authReady}
+          user={user}
+          isAdmin={isAdmin}
+          authBusy={authBusy}
+          authError={authError}
+          onSignIn={handleSignIn}
+          onSignOut={handleSignOut}
+          projects={allProjects}
+          savedProjectIds={savedProjectIds}
+          savingProject={savingProject}
+          deletingProjectId={deletingProjectId}
+          editingProject={editingProject}
+          onStartEditProject={handleStartEditProject}
+          onCancelEditProject={() => setEditingProject(null)}
+          onCreateProject={handleCreateProject}
+          onCreateProjectsBatch={handleCreateProjectsBatch}
+          onUpdateProject={handleUpdateProject}
+          onDeleteProject={handleDeleteProject}
+          onOpenProject={(id) => setActiveProjectId(id)}
+          onClose={() => setAdminModalOpen(false)}
+        />
+      )}
 
       {activeProject && (
         <ProjectDetailModal
